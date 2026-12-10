@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SmartPark AI</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f8;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            background: #222;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .result-box {
+            padding: 20px;
+            border-radius: 10px;
+            background: #f1f3f5;
+            text-align: center;
+        }
+
+        .result-box h2 {
+            margin-top: 10px;
+        }
+
+        #demand {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🚗 SmartPark AI</h1>
+
+    <p class="subtitle">
+        AI-powered parking demand prediction system
+    </p>
+
+
+    <div class="card">
+
+        <h2>Parking Prediction</h2>
+
+        <br>
+
+        <div class="form-grid">
+
+            <div>
+                <label>Hour</label>
+
+                <input
+                    type="number"
+                    id="hour"
+                    min="0"
+                    max="23"
+                    value="19">
+            </div>
+
+
+            <div>
+                <label>Day</label>
+
+                <select id="day">
+
+                    <option value="0">Monday</option>
+                    <option value="1">Tuesday</option>
+                    <option value="2">Wednesday</option>
+                    <option value="3">Thursday</option>
+                    <option value="4">Friday</option>
+                    <option value="5">Saturday</option>
+                    <option value="6">Sunday</option>
+
+                </select>
+            </div>
+
+
+            <div>
+                <label>Temperature °C</label>
+
+                <input
+                    type="number"
+                    id="temperature"
+                    value="30">
+            </div>
+
+
+            <div>
+                <label>Rainfall (mm)</label>
+
+                <input
+                    type="number"
+                    id="rainfall"
+                    value="0">
+            </div>
+
+
+            <div>
+                <label>Holiday</label>
+
+                <select id="holiday">
+
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+
+                </select>
+            </div>
+
+
+            <div>
+                <label>Nearby Event</label>
+
+                <select id="event">
+
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+
+                </select>
+            </div>
+
+        </div>
+
+
+        <button onclick="predictParking()">
+            Predict Parking Demand
+        </button>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Prediction Result</h2>
+
+        <br>
+
+        <div class="results">
+
+            <div class="result-box">
+
+                <p>Predicted Occupancy</p>
+
+                <h2 id="occupancy">--</h2>
+
+            </div>
+
+
+            <div class="result-box">
+
+                <p>Available Spaces</p>
+
+                <h2 id="available">--</h2>
+
+            </div>
+
+
+            <div class="result-box">
+
+                <p>Demand Level</p>
+
+                <h2 id="demand">--</h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function predictParking() {
+
+    const data = {
+
+        hour:
+            document.getElementById("hour").value,
+
+        day_of_week:
+            document.getElementById("day").value,
+
+        temperature:
+            document.getElementById("temperature").value,
+
+        rainfall:
+            document.getElementById("rainfall").value,
+
+        is_holiday:
+            document.getElementById("holiday").value,
+
+        nearby_event:
+            document.getElementById("event").value
+
+    };
+
+
+    const response = await fetch("/predict", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(data)
+
+    });
+
+
+    const result = await response.json();
+
+
+    document.getElementById("occupancy")
+        .innerText =
+        result.predicted_occupancy + " / 500";
+
+
+    document.getElementById("available")
+        .innerText =
+        result.available_spaces;
+
+
+    document.getElementById("demand")
+        .innerText =
+        result.demand_level;
+
+}
+
+</script>
+
+</body>
+
+</html>
