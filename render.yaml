@@ -2,6 +2,7 @@ services:
   - type: web
     name: smart-parking-ai
     runtime: python
+    plan: free
     buildCommand: pip install -r requirements.txt && python train_model.py
     startCommand: gunicorn app:app
     envVars:
